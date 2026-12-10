@@ -48,7 +48,7 @@ typedef struct _DEVICE_CONTEXT {
     WDFFILEOBJECT Owner;          /* 发起 ATTACH 的文件对象；只有它能 COMMIT/CLEAR/DETACH */
     WDFWAITLOCK   Lock;           /* 串行化 attach/detach/commit/clear/close */
     BOOLEAN       Attached;
-} DEVICE_CONTEXT;
+} DEVICE_CONTEXT, *PDEVICE_CONTEXT;
 
 WDF_DECLARE_CONTEXT_TYPE_WITH_NAME(DEVICE_CONTEXT, DeviceGetContext);
 

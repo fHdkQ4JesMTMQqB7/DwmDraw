@@ -1,3 +1,7 @@
 /.idea/
 /修复报告.md
 /ISSUES.md
+/build
+/app/x64
+/app/build
+/driver/x64
