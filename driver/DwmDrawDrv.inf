@@ -1,0 +1,59 @@
+;
+; DwmDrawDrv.inf — DwmDrawDrv.sys 安装信息文件
+;
+; 说明：本驱动是 non-PnP 控制设备（WdfDriverInitNonPnpDriver，不注册 EvtDeviceAdd），
+;       不能绑定到任何 PnP 设备节点，因此本 INF 不含 [Manufacturer]/设备型号段，
+;       采用 DefaultInstall 形式（Win10 1903+ 的 "primitive driver" INF）。
+;
+;       主安装方式：sc.exe create DwmDrawDrv type= kernel binPath= ... + sc start
+;       INF 安装方式：pnputil /add-driver DwmDrawDrv.inf /install，然后 sc start DwmDrawDrv
+;       本 INF 同时作为签名(catalog)载体。
+;
+;       符合 Windows Driver 规范：PnpLockdown=1、Run From Driver Store(DIRID 13)。
+;       Win10/11 自带 KMDF 运行时，non-PnP 驱动无需 .Wdf 段。
+;
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4D36E97D-E325-11CE-BFC1-08002BE10318}
+Provider    = %ProviderName%
+DriverVer   = 12/10/2026,1.0.0.0
+CatalogFile = DwmDrawDrv.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+DwmDrawDrv.sys = 1
+
+[DefaultInstall.NT$ARCH$]
+CopyFiles = DrvCopy
+
+[DefaultInstall.NT$ARCH$.Services]
+AddService = DwmDrawDrv, 0, DwmDrawDrv_Service
+
+[DefaultUninstall.NT$ARCH$]
+LegacyUninstall = 1
+
+[DefaultUninstall.NT$ARCH$.Services]
+DelService = DwmDrawDrv, 0x00000200   ; SPSVCINST_STOPSERVICE
+
+[DrvCopy]
+DwmDrawDrv.sys
+
+[DwmDrawDrv_Service]
+DisplayName   = %ServiceDesc%
+ServiceType   = 1               ; SERVICE_KERNEL_DRIVER
+StartType     = 3               ; SERVICE_DEMAND_START
+ErrorControl  = 1               ; SERVICE_ERROR_NORMAL
+ServiceBinary = %13%\DwmDrawDrv.sys
+
+[Strings]
+ProviderName = "DwmDraw"
+DiskName     = "DwmDrawDrv Install Disk"
+ServiceDesc  = "DwmDraw DWM Drawing Driver"
